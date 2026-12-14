@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- One build makes both: net472 for RimWorld 1.6, net10.0 for 1.7. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net472;net10.0</TargetFrameworks>
     <AssemblyName>BeltExtractors</AssemblyName>
     <RootNamespace>BeltExtractors</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <OutputPath>../1.7/Assemblies/</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <DebugType>none</DebugType>
@@ -18,7 +18,25 @@
     <WorkshopDir Condition="'$(WorkshopDir)' == ''">$(GameDir)\..\..\workshop\content\294100</WorkshopDir>
   </PropertyGroup>
 
-  <ItemGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
+    <OutputPath>../1.6/Assemblies/</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+    <GameVersion>1.6</GameVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <OutputPath>../1.7/Assemblies/</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+    <GameVersion>1.7</GameVersion>
+  </PropertyGroup>
+
+  <!-- 1.6: the game's reference assemblies from NuGet, since 1.7 replaced the game's own files. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" ExcludeAssets="runtime" />
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <Reference Include="Assembly-CSharp">
       <HintPath>$(GameDir)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
@@ -27,16 +45,18 @@
       <HintPath>$(GameDir)\UnityStubs.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="PipeSystem">
-      <HintPath>$(WorkshopDir)\2023507013\1.7\Assemblies\PipeSystem.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <!-- VFE Factory ships no 1.7 build: it loads its 1.6 build on 1.7 too. -->
-    <Reference Include="VanillaFurnitureExpandedFactory">
-      <HintPath>$(WorkshopDir)\3686924415\1.6\Assemblies\VanillaFurnitureExpandedFactory.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
     <PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.2" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="PipeSystem">
+      <HintPath>$(WorkshopDir)\2023507013\$(GameVersion)\Assemblies\PipeSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VanillaFurnitureExpandedFactory">
+      <HintPath>$(WorkshopDir)\3686924415\$(GameVersion)\Assemblies\VanillaFurnitureExpandedFactory.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
 </Project>

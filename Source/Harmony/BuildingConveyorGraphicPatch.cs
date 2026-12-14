@@ -5,7 +5,8 @@ using Verse;
 
 namespace BeltExtractors
 {
-    [HarmonyPatch(typeof(Building_Conveyor), "get_Graphic")]
+    // VFE Factory caches what this returns, so it runs only when a belt's graphic is rebuilt.
+    [HarmonyPatch(typeof(Building_Conveyor), "DetermineGraphic")]
     public static class BuildingConveyorGraphicPatch
     {
         public static void Postfix(Building_Conveyor __instance, ref Graphic __result, ref bool ___cachedIsSingleDirectional)
